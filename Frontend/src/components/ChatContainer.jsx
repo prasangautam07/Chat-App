@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import placeholder from "../assets/react.svg";
-import { createChat, sendMessage } from "../api/chatApi";
+import { createChat } from "../api/chatApi";
 import { useUser } from "../UserContext";
+import { getSocket, isUserOnline, onUserStatusChange } from "../services/socketService";
 
 export const ChatContainer = ({ selectedUser }) => {
   const [inputMessage, setInputMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [chatId, setChatId] = useState("");
+  const [isSelectedUserOnline, setIsSelectedUserOnline] = useState(false);
   const { userId } = useParams();
   const { user } = useUser();
 
@@ -17,6 +19,9 @@ export const ChatContainer = ({ selectedUser }) => {
       setMessages([]);
       return;
     }
+    
+    const socket = getSocket();
+    
     const fetchMessages = async () => {
       try {
         const res = await createChat(userId);
@@ -26,31 +31,60 @@ export const ChatContainer = ({ selectedUser }) => {
         }
         setChatId(res.data.chat?._id || "");
         setMessages(res.data.chat?.messages || []);
+        
+        // Join the room 
+        const roomId = res.data.chat?._id;
+        if (roomId) {
+          socket.emit("joinRoom", { roomId, userId: user._id });
+        }
       } catch (err) {
         console.log("Error fetching messages", err);
       }
     };
+    
     fetchMessages();
-  }, [userId]);
+    
+    // Listen for incoming messages
+    const handleNewMessage = (message) => {
+      setMessages((prev) => [...prev, message]);
+    };
+    
+    socket.on("message", handleNewMessage);
+    
+    return () => {
+      socket.off("message", handleNewMessage);
+    };
+  }, [userId, user._id]);
+
+  // Monitor selected user's online status
+  useEffect(() => {
+    if (!selectedUser) return;
+
+    // Set initial status
+    setIsSelectedUserOnline(isUserOnline(selectedUser._id));
+
+    // Subscribe to status changes
+    const unsubscribe = onUserStatusChange((data) => {
+      if (data.userId === selectedUser._id) {
+        setIsSelectedUserOnline(data.isOnline);
+      }
+    });
+
+    return unsubscribe;
+  }, [selectedUser]);
 
   const handleSend = async () => {
     if (!inputMessage.trim()) return;
-    const newMessage = {
-      sender: user._id,
+    
+    const socket = getSocket();
+    
+    // Emit message via socket
+    socket.emit("sendMessage", {
+      chatId: chatId,
       text: inputMessage,
-      createdAt: new Date().toISOString(),
-      _id: `temp-${Date.now()}` 
-    };
-    setMessages((prev) => [...prev, newMessage]);
+      senderId: user._id,
+    });
     setInputMessage("");
-    try {
-      const res = await sendMessage({
-        chatId: chatId,
-        text: inputMessage
-      });
-    }catch (err) {
-      console.log("Error sending message", err);
-    }
   };
 
   const containerRef = useRef(null);
@@ -70,22 +104,18 @@ export const ChatContainer = ({ selectedUser }) => {
     <div className="h-full min-h-screen bg-white overflow-hidden flex flex-col">
       <div className="flex items-center justify-between border-b border-gray-200 px-6 py-5">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-blue-500 flex items-center justify-center text-white text-lg font-semibold">
+          <div className="w-14 h-14 rounded-full bg-blue-500 flex items-center justify-center text-white text-lg font-semibold relative">
             {selectedUser ? selectedUser.fullname.charAt(0) : "D"}
+            <div className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-white ${isSelectedUserOnline ? 'bg-green-500' : 'bg-gray-400'}`}></div>
           </div>
           <div>
             <p className="text-lg font-semibold">
               {selectedUser ? selectedUser.fullname : "Select a conversation"}
             </p>
             <p className="text-sm text-gray-500">
-              {selectedUser ? "Online" : "Choose a user to start"}
+              {selectedUser ? (isSelectedUserOnline ? "Online" : "Offline") : "Choose a user to start"}
             </p>
           </div>
-        </div>
-        <div className="flex items-center gap-3 text-gray-500">
-          <button className="p-2 rounded-full hover:bg-gray-100">💬</button>
-          <button className="p-2 rounded-full hover:bg-gray-100">🔔</button>
-          <button className="p-2 rounded-full hover:bg-gray-100">⋮</button>
         </div>
       </div>
 
@@ -100,7 +130,7 @@ export const ChatContainer = ({ selectedUser }) => {
 
           {messages.map((message) => (
             <div
-              key={message._id || message.id}
+              key={message?._id || message.id}
               className={`flex ${message.sender === userId ? "justify-start" : "justify-end"}`}
             >
               {message.sender === userId && (

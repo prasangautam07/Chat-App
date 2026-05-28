@@ -9,8 +9,8 @@ export const ProfileCard = () => {
         <div className='flex gap-3'>
             <div className='p-2 rounded-full flex items-center'><img src={image} alt=""  className=' items-center'/></div>
             <div>
-                <h1 className='text-xl font-semibold'>{user.fullname} </h1>
-                <p className='text-gray-600'>@{user.username}</p>
+                <h1 className='text-xl font-semibold'>{user?.fullname} </h1>
+                <p className='text-gray-600'>@{user?.username}</p>
             </div>
         </div>
     </div>

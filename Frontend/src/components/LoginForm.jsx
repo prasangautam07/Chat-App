@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { loginUser } from "../api/authApi";
 import { toast } from "react-toastify";
+import { getSocket } from "../services/socketService";
 
 export const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,6 +20,7 @@ export const LoginForm = () => {
     if (response.data.success) {
         toast.success("Login successful!");
         navigate("/");
+        getSocket();
     }else{
         setError(response.data.message || "Login failed");
     }

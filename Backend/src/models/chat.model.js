@@ -29,10 +29,8 @@ const chatSchema = new Schema(
       },
     ],
     messages: [messageSchema],
-
     lastMessage: {
       type: Schema.Types.ObjectId,
-      ref: "Message",
     },
     roomId: {
       type: String,

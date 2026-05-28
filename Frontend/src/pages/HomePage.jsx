@@ -44,19 +44,28 @@ export const HomePage = () => {
 
   return (
     <div className='bg-gray-200 h-screen w-screen flex'>
-        <div className='flex flex-col gap7-3 flex-1'>
+        <div className='flex flex-col gap-3 flex-1 relative'>
             <ProfileCard />
-            <div className='flex flex-col gap-1 mt-4'>
-                {users.map((user) => (
-                    <UserCard
-                      key={user._id}
-                      user={user}
-                      onClick={handleSelectUser}
-                      isSelected={selectedUser?._id === user._id}
-                    />
-                ))}
+            <div className='p-2'>
+                <input type="text" 
+                    className='w-full p-2 rounded-full border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+                    placeholder='Search Friends...' />
             </div>
-            <LogoutCard />
+            <div className='flex flex-col justify-between gap-3 flex-1 overflow-hidden'>
+                <div className='flex flex-col gap-1 mt-4 overflow-y-auto pl-1 pr-1'>
+                    {users.map((user) => (
+                        <UserCard
+                        key={user._id}
+                        user={user}
+                        onClick={handleSelectUser}
+                        isSelected={selectedUser?._id === user._id}
+                        />
+                    ))}
+                </div>
+                <div className='p-2  '>
+                    <LogoutCard />
+                </div>
+            </div>
         </div>
         <div className='w-full flex-3'>
             <ChatContainer selectedUser={selectedUser} />

@@ -3,6 +3,7 @@ import { useUser } from '../UserContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { logoutUser } from '../api/authApi';
+import {disconnectSocket} from '../services/socketService';
 
 export const LogoutCard = () => {
     const { user, setUser } = useUser();
@@ -15,6 +16,7 @@ export const LogoutCard = () => {
                 toast.success("Logout successful!");
                 setUser(null);
                 navigate("/login");
+                disconnectSocket();
             }else{
                 toast.error(response.data.message || "Logout failed");
             }
@@ -24,8 +26,9 @@ export const LogoutCard = () => {
         }
     }
   return (
-            <button className='p-4 bg-purple-400 text-white'
-                    onClick={handleLogout}
-            >Logout</button>
+    <button className='p-4 rounded-full w-full cursor-pointer hover:bg-blue-400 bg-blue-500 text-white'
+            onClick={handleLogout}
+    >Logout</button>
+
   )
 }

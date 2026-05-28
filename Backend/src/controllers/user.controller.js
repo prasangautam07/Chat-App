@@ -43,9 +43,10 @@ export const loginUser = async (req, res)=>{
         const {accessToken, refreshToken} = await generateAccessAndRefreshTokens(user._id);
         const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
         const options = {
-            httpOnly:true,
-            secure:false,
-        }
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        };
         res.cookie("refreshToken", refreshToken, options)
         .cookie("accessToken", accessToken, options)
         .status(200).json({success:true, message:"Login successful", user:loggedInUser});
@@ -67,8 +68,9 @@ export const logoutUser = async (req, res)=>{
               { returnDocument: "after" }
             );
         const options = {
-        httpOnly: true,
-        secure: true,
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
         };
         res.clearCookie("accessToken", options).clearCookie("refreshToken", options).status(200).json({success:true, message:"Logout successful"});
 

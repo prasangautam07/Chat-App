@@ -12,13 +12,12 @@ const PORT = process.env.PORT || 5000;
 
 connectDB()
 .then(async ()=>{
-    app.listen(PORT, () => {
+    const server = http.createServer(app);
+    initSocket(server);
+    
+    server.listen(PORT, () => {
         console.log(`server is running on port ${PORT}`);
     });
-    const server = http.createServer(app);
-    // initialize socket.io with the HTTP server
-    initSocket(server);
-
 })
 .catch((err)=>{
     console.log("error while connecting to db", err);

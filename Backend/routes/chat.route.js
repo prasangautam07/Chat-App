@@ -5,7 +5,7 @@ import express from "express";
 const router = express.Router();
 
 router.route("/create-chat").post(verifyUser, createChat);
-router.route("/").get(verifyUser, getUserChats);
+router.route("/get-chats").get(verifyUser, getUserChats);
 router.route("/send-message").post(verifyUser, sendMessage);
 router.route("/:chatId/messages").get(verifyUser, async (req, res)=>{
     try{
