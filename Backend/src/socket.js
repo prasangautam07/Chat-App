@@ -69,8 +69,6 @@ export const initSocket = (server) => {
           text,
           createdAt: new Date(),
         };
-        // Emit to all users in the room
-        io.to(chatId).emit("message", message);
         
         // Save message to database
         const chat = await chatModel.findById(chatId);
@@ -78,6 +76,8 @@ export const initSocket = (server) => {
           socket.emit("error", "Chat not found");
           return;
         }
+        // Emit to all users in the room
+        io.to(chatId).emit("message", message);
 
 
         chat.messages.push(message);

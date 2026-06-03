@@ -28,3 +28,4 @@ export const sendMessage = async ({chatId, text, mediaUrl}) =>{
         return err.response;
     }
 }
+
